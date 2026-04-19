@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WheatScan</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">🌾</div>
+    WheatScan
+    <span class="badge-ai">AI POWERED</span>
+  </div>
+  <span class="header-info">15 disease classes</span>
+</header>
+
+<section class="hero">
+  <p class="hero-tag">PRECISION AGRICULTURE · DISEASE DETECTION</p>
+  <h1>Identify wheat diseases<br><em>instantly</em></h1>
+  <p>Upload a photo or use your camera to detect diseases in wheat plants using AI vision analysis.</p>
+  <div class="mode-toggle">
+    <button class="mode-btn active" id="btn-upload" onclick="switchMode('upload')">⬆ Upload Photo</button>
+    <button class="mode-btn"        id="btn-camera" onclick="switchMode('camera')">📷 Live Camera</button>
+  </div>
+</section>
+
+<main class="main">
+
+  <!-- LEFT COLUMN -->
+  <div style="display:flex; flex-direction:column; gap:18px;">
+
+    <div class="card">
+      <!-- Upload Zone -->
+      <div class="upload-zone" id="upload-zone">
+        <div class="upload-icon">🌾</div>
+        <p>Drop image here or click to upload</p>
+        <span>PNG, JPG, WEBP — up to 20MB</span>
+        <img id="preview" class="hidden" alt="Wheat preview" />
+        <div class="scan-overlay" id="scan-upload">
+          <div class="scan-line"></div>
+          <div class="scan-corner tl"></div>
+          <div class="scan-corner tr"></div>
+          <div class="scan-corner bl"></div>
+          <div class="scan-corner br"></div>
+        </div>
+      </div>
+
+      <!-- Camera Zone -->
+      <div class="camera-zone hidden" id="camera-zone">
+        <video id="video" autoplay playsinline muted></video>
+        <canvas id="canvas"></canvas>
+        <div class="camera-placeholder" id="cam-placeholder">
+          <span>📷</span>
+          Camera not started
+        </div>
+        <div class="scan-overlay" id="scan-camera">
+          <div class="scan-line"></div>
+          <div class="scan-corner tl"></div>
+          <div class="scan-corner tr"></div>
+          <div class="scan-corner bl"></div>
+          <div class="scan-corner br"></div>
+        </div>
+      </div>
+
+      <input type="file" id="file-input" accept="image/*" class="hidden" />
+      <div class="actions" id="actions"></div>
+    </div>
+
+    <div class="error-box hidden" id="error-box">
+      <span>⚠️</span>
+      <span id="error-msg"></span>
+    </div>
+
+    <!-- Disease Legend -->
+    <div class="card disease-list">
+      <h3>DETECTABLE CONDITIONS</h3>
+      <div class="disease-item"><div class="dot" style="background:#2e7d32"></div><span class="disease-name">Healthy</span><span class="disease-sev">✓ healthy</span></div>
+      <div class="disease-item"><div class="dot" style="background:#b85c00"></div><span class="disease-name">Brown Rust</span><span class="disease-sev">moderate</span></div>
+      <div class="disease-item"><div class="dot" style="background:#d4a017"></div><span class="disease-name">Yellow Rust</span><span class="disease-sev">high</span></div>
+      <div class="disease-item"><div class="dot" style="background:#1a1a1a"></div><span class="disease-name">Black Rust</span><span class="disease-sev">severe</span></div>
+      <div class="disease-item"><div class="dot" style="background:#5c3a1e"></div><span class="disease-name">Smut</span><span class="disease-sev">high</span></div>
+      <div class="disease-item"><div class="dot" style="background:#8b7355"></div><span class="disease-name">Mildew</span><span class="disease-sev">moderate</span></div>
+      <div class="disease-item"><div class="dot" style="background:#6b4226"></div><span class="disease-name">Septoria</span><span class="disease-sev">high</span></div>
+      <div class="disease-item"><div class="dot" style="background:#8b2500"></div><span class="disease-name">Common Root Rot</span><span class="disease-sev">severe</span></div>
+      <div class="disease-item"><div class="dot" style="background:#a0522d"></div><span class="disease-name">Fusarium Head Blight</span><span class="disease-sev">severe</span></div>
+      <div class="disease-item"><div class="dot" style="background:#c0392b"></div><span class="disease-name">Leaf Blight</span><span class="disease-sev">high</span></div>
+      <div class="disease-item"><div class="dot" style="background:#7f8c8d"></div><span class="disease-name">Blast</span><span class="disease-sev">severe</span></div>
+      <div class="disease-item"><div class="dot" style="background:#e67e22"></div><span class="disease-name">Tan Spot</span><span class="disease-sev">moderate</span></div>
+      <div class="disease-item"><div class="dot" style="background:#27ae60"></div><span class="disease-name">Stem Fly</span><span class="disease-sev">moderate</span></div>
+      <div class="disease-item"><div class="dot" style="background:#8e44ad"></div><span class="disease-name">Aphid</span><span class="disease-sev">moderate</span></div>
+      <div class="disease-item"><div class="dot" style="background:#2980b9"></div><span class="disease-name">Mite</span><span class="disease-sev">moderate</span></div>
+    </div>
+
+  </div>
+
+  <!-- RIGHT COLUMN -->
+  <div style="display:flex; flex-direction:column; gap:16px;">
+
+    <div class="empty-state" id="empty-state">
+      <div class="big-icon">🌾</div>
+      <h2>Awaiting analysis</h2>
+      <p>Upload a wheat plant photo or use your camera,<br>then tap <strong>Analyze Disease</strong>.</p>
+    </div>
+
+    <div class="loading hidden" id="loading">
+      <div class="spinner"></div>
+      <h3>Scanning plant tissue…</h3>
+      <p>AI is analyzing visual patterns and disease markers</p>
+    </div>
+
+    <div id="result-area"></div>
+
+    <div class="disclaimer hidden" id="disclaimer">
+      <strong>Note:</strong> AI diagnosis is a screening tool only.
+      Always consult a certified agronomist for definitive disease management decisions.
+    </div>
+
+  </div>
+
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>
